@@ -3,6 +3,10 @@ name: Build OpenWRT For NanoPI-R28S
 on:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
 jobs:
   prepare_release:
     runs-on: ubuntu-latest
@@ -41,10 +45,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential clang llvm gawk gcc-multilib g++-multilib git libncurses-dev swig unzip bzip2
 
+      - name: Set up OpenWRT configuration for NanoPI-R28S
+        run: |
+          curl --fail --location --retry 3 --output .config \
+            "https://raw.githubusercontent.com/colorsakura/actions/${GITHUB_REF_NAME}/r28s.config"
+          make defconfig
+
       - name: Build OpenWRT for NanoPI-R28S
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
-          make defconfig
           make -j$(nproc) V=s
         

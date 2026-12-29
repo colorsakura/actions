@@ -49,11 +49,14 @@ jobs:
         run: |
           curl --fail --location --retry 3 --output .config \
             "https://raw.githubusercontent.com/colorsakura/actions/${GITHUB_REF_NAME}/r28s.config"
-          make defconfig
 
-      - name: Build OpenWRT for NanoPI-R28S
+      - name: Prepare OpenWRT Feeds
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+
+      - name: Build OpenWRT for NanoPI-R28S
+        run: |
+          make defconfig
           make -j$(nproc) V=s
         

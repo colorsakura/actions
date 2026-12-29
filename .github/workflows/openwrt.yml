@@ -43,7 +43,7 @@ jobs:
       - name: Prepare OpenWRT Build Environment
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang llvm gawk gcc-multilib g++-multilib git libncurses-dev swig unzip bzip2
+          sudo apt-get install -y build-essential clang llvm gawk gcc-multilib g++-multilib git libncurses-dev swig unzip bzip2 python3-pyelftools
 
       - name: Set up OpenWRT configuration for NanoPI-R28S
         run: |

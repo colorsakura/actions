@@ -1,0 +1,50 @@
+name: Build OpenWRT For NanoPI-R28S
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prepare_release:
+    runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.release_tag.outputs.release_tag }}
+      upload_url: ${{ steps.release.outputs.upload_url }}
+    steps:
+      - name: Get release tag
+        id: release_tag
+        run: |
+          release_tag="OpenWRT-$(date +%Y-%m-%d)"
+          echo "release_tag=$release_tag" >> $GITHUB_OUTPUT
+
+      - name: Create empty release
+        id: release
+        uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.release_tag.outputs.release_tag }}
+          draft: false
+          prerelease: false
+
+  build_openwrt:
+    needs: prepare_release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          repository: openwrt/openwrt
+          fetch-depth: 1
+
+      - name: Prepare OpenWRT Build Environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang llvm gawk gcc-multilib g++-multilib git libncurses-dev swig unzip bzip2
+
+      - name: Build OpenWRT for NanoPI-R28S
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          make defconfig
+          make -j$(nproc) V=s
+        

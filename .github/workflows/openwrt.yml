@@ -59,4 +59,13 @@ jobs:
         run: |
           make defconfig
           make -j$(nproc) V=s
+
+      - name: Upload OpenWRT Build Artifacts
+        uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ needs.prepare_release.outputs.release_tag }}
+          files: bin/targets/rockchip/armv8/openwrt-rockchip-armv8-friendlyarm_nanopi-r28s-squashfs-sysupgrade.img.gz
+          fail_on_unmatched_files: true
         

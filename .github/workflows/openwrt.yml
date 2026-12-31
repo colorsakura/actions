@@ -37,7 +37,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          repository: openwrt/openwrt
+          repository: FreeOS-org/FreeOS
           fetch-depth: 1
 
       - name: Prepare OpenWRT Build Environment
@@ -50,10 +50,15 @@ jobs:
           curl --fail --location --retry 3 --output .config \
             "https://raw.githubusercontent.com/colorsakura/actions/${GITHUB_REF_NAME}/r28s.config"
 
+      - name: Customize Packages
+        run: |
+          cp feeds.conf.default feeds.conf
+          echo 'src-git dae https://github.com/QiuSimons/luci-app-daeuniverse.git' >> feeds.conf
+
       - name: Prepare OpenWRT Feeds
         run: |
           ./scripts/feeds update -a
-          ./scripts/feeds install -a
+          ./scripts/feeds install -a -p dae
 
       - name: Build OpenWRT for NanoPI-R28S
         run: |
